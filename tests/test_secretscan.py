@@ -129,3 +129,18 @@ def test_shannon_entropy() -> None:
     assert shannon_entropy("") == 0.0
     assert shannon_entropy("aaaa") == 0.0
     assert shannon_entropy("abcd") == pytest.approx(2.0)
+
+
+@pytest.mark.parametrize(
+    ("token", "name"),
+    [
+        ("glpat-" + "a1B2" * 5, "GitLab token"),
+        ("hf_" + "aB" * 17, "Hugging Face token"),
+        ("npm_" + "a1B2" * 9, "npm token"),
+    ],
+)
+def test_detects_gitlab_hugging_face_and_npm_tokens(token, name):
+    hit = scan_value(None, token)
+
+    assert hit is not None
+    assert hit.reason == f"looks like a {name}"
