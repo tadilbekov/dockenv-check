@@ -65,6 +65,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--format", choices=("text", "json"), default="text", help="output format (default: text)"
     )
     check.add_argument("--strict", action="store_true", help="treat warnings as errors")
+    check.add_argument("-q", "--quiet", action="store_true", help="suppress output when no problems are found")
     check.add_argument("--no-color", action="store_true", help="disable colored output")
 
     init = commands.add_parser(
@@ -122,6 +123,8 @@ def _check(args: argparse.Namespace) -> int:
     failed = result.errors > 0 or (args.strict and result.warnings > 0)
     exit_code = EXIT_FINDINGS if failed else EXIT_OK
 
+    if args.quiet and not result.findings:
+        return exit_code
     if args.format == "json":
         print(render_json(result, exit_code=exit_code))
     else:
