@@ -176,6 +176,7 @@ How each value is handled:
 | `duplicate-key` | error | A key is defined more than once in the same file |
 | `missing-key` | error | Key is in `.env.example` but not in `.env` |
 | `empty-value` | error | Required key is empty in `.env` |
+| `env-not-gitignored` | warning | An existing project `.gitignore` lacks a matching rule for `.env`. Checks simple patterns and negations in order, not Git's index or global excludes. |
 | `extra-key` | warning | Key is in `.env` but not documented in `.env.example` |
 | `missing-example` | warning | `.env` exists but `.env.example` does not |
 | `compose-undefined-var` | error | `${VAR}` without a default is used in Compose but defined nowhere. Bare `environment: [VAR]` entries are only a warning |

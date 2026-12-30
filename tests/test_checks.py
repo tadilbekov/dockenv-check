@@ -19,6 +19,30 @@ def rules(result: CheckResult) -> list[tuple[str, str | None, int | None, str | 
     return [(f.rule, f.path, f.line, f.key) for f in result.findings]
 
 
+@pytest.mark.parametrize(
+    "contents, warn",
+    [
+        (None, False),
+        ("", True),
+        ("# .env\n.env.example\n", True),
+        (".env\n", False),
+        ("/.env\n", False),
+        ("*.env\n", False),
+        (".env*\n!.env.example\n", False),
+        (".env.*\n!.env.example\n", True),
+        ("**/.env\n", False),
+        ("*.env\n!.env\n", True),
+    ],
+)
+def test_gitignore(project: Project, contents: str | None, warn: bool) -> None:
+    project.write(".env.example", "DEBUG=false\n")
+    if contents is not None:
+        project.write(".gitignore", contents)
+    result = check()
+    assert rules(result) == ([("env-not-gitignored", ".gitignore", None, None)] if warn else [])
+    assert result.warnings == int(warn)
+
+
 def test_clean_project_has_no_findings(project: Project) -> None:
     project.write(".env.example", "DATABASE_URL=\nDEBUG=false\n")
     project.write(".env", "DATABASE_URL=postgres://app@db/app\nDEBUG=true\n")

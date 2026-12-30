@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 from dockenv.compose import ComposeFile, VarRef, discover_compose_files, load_compose_file
@@ -117,8 +118,38 @@ def run_check(config: CheckConfig) -> CheckResult:
         result.findings.extend(check_env_file_refs(compose, env_path, env is None, linted))
         result.findings.extend(check_compose_vars(compose, env, example))
 
+    result.findings.extend(check_gitignore(directory / ".gitignore"))
     result.findings.sort(key=Finding.sort_key)
     return result
+
+
+def check_gitignore(path: Path) -> list[Finding]:
+    if not path.is_file():
+        return []
+    try:
+        lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    except OSError as exc:
+        raise DockenvError(f"{display_path(path)}: {exc}") from exc
+
+    ignored = False
+    for line in lines:
+        pattern = line.rstrip()
+        if not pattern or pattern.startswith("#"):
+            continue
+        # Only consider patterns matching the project-root file. Last match wins.
+        glob = pattern.removeprefix("!").removeprefix("/").removeprefix("**/")
+        if fnmatchcase(".env", glob):
+            ignored = not pattern.startswith("!")
+    if ignored:
+        return []
+    return [
+        Finding(
+            "env-not-gitignored",
+            Severity.WARNING,
+            "Add .env to .gitignore to avoid committing local secrets",
+            display_path(path),
+        )
+    ]
 
 
 def _resolve(explicit: Path | None, default: Path) -> Path:
