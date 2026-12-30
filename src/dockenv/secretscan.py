@@ -25,6 +25,14 @@ TOKEN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("GitLab token", re.compile(r"\bglpat-[A-Za-z0-9_\-]{20,}")),
     ("Hugging Face token", re.compile(r"\bhf_[A-Za-z0-9]{34,}")),
     ("npm token", re.compile(r"\bnpm_[A-Za-z0-9]{36,}")),
+    ("PyPI API token", re.compile(r"\bpypi-[A-Za-z0-9_\-]{32,}")),
+    ("Telegram bot token", re.compile(r"\b\d{8,10}:[A-Za-z0-9_\-]{35}\b")),
+    (
+        "Discord webhook URL",
+        re.compile(
+            r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9_\-]{30,}",
+        ),
+    ),
 )
 
 URL_CREDENTIALS_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*://([^:/@\s]+):([^@/\s]+)@")
