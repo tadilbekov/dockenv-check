@@ -1,4 +1,4 @@
-"""Core result types shared by every check."""
+﻿"""Core result types shared by every check."""
 
 from __future__ import annotations
 
@@ -9,6 +9,22 @@ from enum import Enum
 class Severity(str, Enum):
     ERROR = "error"
     WARNING = "warning"
+
+
+VALID_RULES = (
+    "missing-example",
+    "missing-key",
+    "empty-value",
+    "extra-key",
+    "secret-detected",
+    "compose-env-file-missing",
+    "compose-undocumented-var",
+    "compose-undefined-var",
+    "syntax-error",
+    "duplicate-key",
+    "compose-parse-error",
+    "compose-invalid-interpolation",
+)
 
 
 @dataclass(frozen=True)

@@ -22,6 +22,7 @@ class CheckConfig:
     env_path: Path | None = None
     example_path: Path | None = None
     compose_paths: list[Path] | None = None
+    ignore_rules: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -316,3 +317,4 @@ def check_compose_vars(
                 )
             )
     return findings
+

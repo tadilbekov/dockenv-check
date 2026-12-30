@@ -65,6 +65,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--format", choices=("text", "json"), default="text", help="output format (default: text)"
     )
     check.add_argument("--strict", action="store_true", help="treat warnings as errors")
+    check.add_argument(
+        "--ignore-rule",
+        action="append",
+        default=[],
+        metavar="RULE",
+        help="rule ID to ignore; can be repeated",
+    )
     check.add_argument("--no-color", action="store_true", help="disable colored output")
 
     init = commands.add_parser(
@@ -117,6 +124,7 @@ def _check(args: argparse.Namespace) -> int:
         env_path=args.env,
         example_path=args.example,
         compose_paths=args.compose,
+        ignore_rules=args.ignore_rule,
     )
     result = run_check(config)
     failed = result.errors > 0 or (args.strict and result.warnings > 0)

@@ -165,3 +165,45 @@ def test_python_dash_m_entry_point() -> None:
     )
     assert completed.returncode == 0
     assert completed.stdout.strip() == f"dockenv {__version__}"
+
+
+def test_ignore_rule(project: Project, capsys: pytest.CaptureFixture[str]) -> None:
+    project.write(".env.example", "A=\n")
+    project.write(".env", "A=1\nB=2\n")
+
+    code, out, _ = run(capsys, "check", "--ignore-rule", "extra-key")
+
+    assert code == 0
+    assert "extra-key" not in out
+    assert "No problems found." in out
+
+
+def test_ignore_multiple_rules(
+    project: Project, capsys: pytest.CaptureFixture[str]
+) -> None:
+    project.write(".env.example", "A=\nC=\n")
+    project.write(".env", "B=2\n")
+
+    code, out, _ = run(
+        capsys,
+        "check",
+        "--ignore-rule", "extra-key",
+        "--ignore-rule", "missing-key",
+    )
+
+    assert code == 0
+    assert "extra-key" not in out
+    assert "missing-key" not in out
+    assert "No problems found." in out
+
+
+def test_ignore_unknown_rule(
+    project: Project, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code, out, err = run(capsys, "check", "--ignore-rule", "unknown-rule")
+
+    assert code == 2
+    assert out == ""
+    assert "unknown-rule" in err
+    assert "Valid rules:" in err
+    assert "extra-key" in err
