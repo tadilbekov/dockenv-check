@@ -177,6 +177,7 @@ How each value is handled:
 | --- | --- | --- |
 | `syntax-error` | error | A line in an env file cannot be parsed |
 | `duplicate-key` | error | A key is defined more than once in the same file |
+| `trailing-whitespace` | warning | An unquoted value has trailing spaces or tabs |
 | `missing-key` | error | Key is in `.env.example` but not in `.env` |
 | `empty-value` | error | Required key is empty in `.env` |
 | `env-not-gitignored` | warning | An existing project `.gitignore` lacks a matching rule for `.env`. Checks simple patterns and negations in order, not Git's index or global excludes. |
