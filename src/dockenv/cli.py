@@ -107,6 +107,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     init.add_argument("--force", action="store_true", help="overwrite an existing output file")
     init.add_argument(
+        "--check",
+        action="store_true",
+        help="check whether the output file matches the generated example without writing it",
+    )
+    init.add_argument(
         "--stdout", action="store_true", help="print the result instead of writing a file"
     )
     return parser
@@ -162,11 +167,25 @@ def _init(args: argparse.Namespace) -> int:
         return EXIT_FINDINGS
 
     content = render_example(env)
+    output: Path = args.output or args.directory / ".env.example"
+    if args.check:
+        if not output.exists():
+            print(f"{display_path(output)} is missing; run 'dockenv init' to create it")
+            return EXIT_FINDINGS
+        try:
+            up_to_date = output.read_text(encoding="utf-8") == content
+        except (OSError, UnicodeError):
+            up_to_date = False
+        if up_to_date:
+            print(f"{display_path(output)} is up to date")
+            return EXIT_OK
+        print(f"{display_path(output)} is out of date; run 'dockenv init --force' to update it")
+        return EXIT_FINDINGS
+
     if args.stdout:
         sys.stdout.write(content)
         return EXIT_OK
 
-    output: Path = args.output or args.directory / ".env.example"
     if output.exists() and not args.force:
         raise DockenvError(f"{display_path(output)} already exists; use --force to overwrite it")
     output.parent.mkdir(parents=True, exist_ok=True)

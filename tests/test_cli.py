@@ -145,6 +145,47 @@ def test_init_stdout_and_output(project: Project, capsys: pytest.CaptureFixture[
     assert (project.root / "out" / "prod.env.example").is_file()
 
 
+def test_init_check_accepts_up_to_date_example(
+    project: Project, capsys: pytest.CaptureFixture[str]
+) -> None:
+    project.write(".env", "DEBUG=true\n")
+    project.write(".env.example", "DEBUG=true\n")
+
+    code, out, err = run(capsys, "init", "--check")
+
+    assert code == 0
+    assert out.strip() == ".env.example is up to date"
+    assert err == ""
+    assert (project.root / ".env.example").read_text() == "DEBUG=true\n"
+
+
+def test_init_check_reports_out_of_date_output(
+    project: Project, capsys: pytest.CaptureFixture[str]
+) -> None:
+    project.write(".env", "DEBUG=true\n")
+    project.write("out/example.env", "DEBUG=false\n")
+
+    code, out, err = run(capsys, "init", "--check", "-o", "out/example.env")
+
+    assert code == 1
+    assert out.strip() == "out/example.env is out of date; run 'dockenv init --force' to update it"
+    assert err == ""
+    assert (project.root / "out" / "example.env").read_text() == "DEBUG=false\n"
+
+
+def test_init_check_reports_missing_output_without_creating_it(
+    project: Project, capsys: pytest.CaptureFixture[str]
+) -> None:
+    project.write(".env", "DEBUG=true\n")
+
+    code, out, err = run(capsys, "init", "--check")
+
+    assert code == 1
+    assert out.strip() == ".env.example is missing; run 'dockenv init' to create it"
+    assert err == ""
+    assert not (project.root / ".env.example").exists()
+
+
 def test_init_refuses_on_syntax_errors(
     project: Project, capsys: pytest.CaptureFixture[str]
 ) -> None:

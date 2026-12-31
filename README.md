@@ -169,7 +169,7 @@ How each value is handled:
 - Everything else (hostnames, free text) is cleared.
 - Commented-out assignments like `# API_KEY=...` are cleaned up the same way.
 
-`init` will not overwrite an existing file unless you pass `--force`. Use `--stdout` to print the result, or `-o PATH` to write it somewhere else. If `.env` has syntax errors, `init` stops and lists them instead of writing a file.
+`init` will not overwrite an existing file unless you pass `--force`. Use `--check` to compare the generated result with `.env.example` without writing anything. It exits 0 when the output is up to date and 1 when it is missing or differs. Use `--stdout` to print the result, or `-o PATH` to write or check another file. If `.env` has syntax errors, `init` stops and lists them instead of writing a file.
 
 ## What it checks
 
