@@ -314,3 +314,15 @@ def test_directory_argument(project: Project) -> None:
 def test_fatal_errors(project: Project, kwargs: dict[str, object], message: str) -> None:
     with pytest.raises(DockenvError, match=message):
         check(**kwargs)
+
+
+def test_no_secret_scan_skips_example_and_compose_secrets(project: Project) -> None:
+    project.write(".env.example", f"STRIPE_KEY={FAKE_STRIPE_KEY}\n")
+    project.write(
+        "compose.yaml",
+        f"services:\n  db:\n    environment:\n      GH: {FAKE_GITHUB_TOKEN}\n",
+    )
+    scanned = check()
+    assert [f.rule for f in scanned.findings].count("secret-detected") == 2
+    skipped = check(scan_secrets=False)
+    assert [f for f in skipped.findings if f.rule == "secret-detected"] == []

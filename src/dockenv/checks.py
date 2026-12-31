@@ -23,6 +23,7 @@ class CheckConfig:
     env_path: Path | None = None
     example_path: Path | None = None
     compose_paths: list[Path] | None = None
+    scan_secrets: bool = True
 
 
 @dataclass
@@ -106,7 +107,7 @@ def run_check(config: CheckConfig) -> CheckResult:
             f"and checked Compose variables against {example.source} only"
         )
 
-    if example is not None:
+    if example is not None and config.scan_secrets:
         result.findings.extend(scan_env_secrets(example))
 
     linted = {path.resolve() for path in (env_path, example_path) if path.is_file()}
@@ -114,7 +115,8 @@ def run_check(config: CheckConfig) -> CheckResult:
         compose = load_compose_file(path, display_path(path))
         result.compose.append(compose.source)
         result.findings.extend(compose.errors)
-        result.findings.extend(scan_compose_secrets(compose))
+        if config.scan_secrets:
+            result.findings.extend(scan_compose_secrets(compose))
         result.findings.extend(check_env_file_refs(compose, env_path, env is None, linted))
         result.findings.extend(check_compose_vars(compose, env, example))
 

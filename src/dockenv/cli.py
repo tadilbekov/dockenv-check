@@ -64,6 +64,12 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--format", choices=("text", "json"), default="text", help="output format (default: text)"
     )
+    check.add_argument(
+        "--no-secret-scan",
+        action="store_true",
+        help="skip scanning .env.example and Compose files for secrets "
+        "(for teams running a dedicated secret scanner)",
+    )
     check.add_argument("--strict", action="store_true", help="treat warnings as errors")
     check.add_argument("--no-color", action="store_true", help="disable colored output")
 
@@ -117,6 +123,7 @@ def _check(args: argparse.Namespace) -> int:
         env_path=args.env,
         example_path=args.example,
         compose_paths=args.compose,
+        scan_secrets=not args.no_secret_scan,
     )
     result = run_check(config)
     failed = result.errors > 0 or (args.strict and result.warnings > 0)

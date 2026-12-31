@@ -165,3 +165,13 @@ def test_python_dash_m_entry_point() -> None:
     )
     assert completed.returncode == 0
     assert completed.stdout.strip() == f"dockenv {__version__}"
+
+
+def test_no_secret_scan_flag(project: Project, capsys: pytest.CaptureFixture[str]) -> None:
+    project.write(".env.example", f"STRIPE_KEY={FAKE_STRIPE_KEY}\n")
+    project.write(".env", "STRIPE_KEY=local-dev-value\n")
+    project.write(".gitignore", ".env\n")
+    assert run(capsys, "check", "--no-color")[0] == 1
+    code, out, _ = run(capsys, "check", "--no-color", "--no-secret-scan")
+    assert code == 0
+    assert "secret-detected" not in out

@@ -64,7 +64,7 @@ Options:
 
 ```text
 dockenv check [DIR] [--env PATH] [--example PATH] [--compose PATH]...
-                    [--format {text,json}] [--strict] [--no-color]
+                    [--format {text,json}] [--no-secret-scan] [--strict] [--no-color]
 ```
 
 | Option | Description |
@@ -74,6 +74,7 @@ dockenv check [DIR] [--env PATH] [--example PATH] [--compose PATH]...
 | `--example PATH` | Path to the example env file (default: first of `.env.example`, `.env.sample`, `.env.template`, `.env.dist` in `DIR`) |
 | `--compose PATH` | Compose file to check. Repeat it for several files. Disables auto-detection |
 | `--format json` | Machine-readable output |
+| `--no-secret-scan` | Skip scanning `.env.example` and Compose files for secrets (for teams running a dedicated secret scanner); all other checks still run |
 | `--strict` | Treat warnings as errors |
 | `--no-color` | Disable colors. Colors are also off when `NO_COLOR` is set or output is not a terminal |
 
