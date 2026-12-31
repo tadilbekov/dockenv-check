@@ -145,6 +145,7 @@ def test_detects_gitlab_hugging_face_and_npm_tokens(token, name):
     assert hit is not None
     assert hit.reason == f"looks like a {name}"
 
+
 @pytest.mark.parametrize(
     ("token", "name"),
     [
