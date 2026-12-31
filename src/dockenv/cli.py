@@ -70,6 +70,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="skip scanning .env.example and Compose files for secrets "
         "(for teams running a dedicated secret scanner)",
     )
+    check.add_argument(
+        "--no-gitignore-check",
+        action="store_true",
+        help="skip the env-not-gitignored check (for projects that exclude "
+        ".env via a global gitignore or rules outside the project directory)",
+    )
     check.add_argument("--strict", action="store_true", help="treat warnings as errors")
     check.add_argument("--no-color", action="store_true", help="disable colored output")
 
@@ -124,6 +130,7 @@ def _check(args: argparse.Namespace) -> int:
         example_path=args.example,
         compose_paths=args.compose,
         scan_secrets=not args.no_secret_scan,
+        check_gitignore_file=not args.no_gitignore_check,
     )
     result = run_check(config)
     failed = result.errors > 0 or (args.strict and result.warnings > 0)

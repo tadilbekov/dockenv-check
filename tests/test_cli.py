@@ -175,3 +175,14 @@ def test_no_secret_scan_flag(project: Project, capsys: pytest.CaptureFixture[str
     code, out, _ = run(capsys, "check", "--no-color", "--no-secret-scan")
     assert code == 0
     assert "secret-detected" not in out
+
+
+def test_no_gitignore_check_flag(project: Project, capsys: pytest.CaptureFixture[str]) -> None:
+    project.write(".env.example", "DEBUG=false\n")
+    project.write(".gitignore", "node_modules/\n")
+    code, out, _ = run(capsys, "check", "--no-color", "--strict")
+    assert code == 1
+    assert "env-not-gitignored" in out
+    code, out, _ = run(capsys, "check", "--no-color", "--strict", "--no-gitignore-check")
+    assert code == 0
+    assert "env-not-gitignored" not in out
