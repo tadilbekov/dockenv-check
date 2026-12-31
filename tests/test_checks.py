@@ -326,3 +326,10 @@ def test_no_secret_scan_skips_example_and_compose_secrets(project: Project) -> N
     assert [f.rule for f in scanned.findings].count("secret-detected") == 2
     skipped = check(scan_secrets=False)
     assert [f for f in skipped.findings if f.rule == "secret-detected"] == []
+
+
+def test_no_gitignore_check_skips_only_that_warning(project: Project) -> None:
+    project.write(".env.example", "DEBUG=false\n")
+    project.write(".gitignore", "node_modules/\n")
+    assert [f.rule for f in check().findings] == ["env-not-gitignored"]
+    assert check(check_gitignore_file=False).findings == []

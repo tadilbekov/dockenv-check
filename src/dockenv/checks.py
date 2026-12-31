@@ -24,6 +24,7 @@ class CheckConfig:
     example_path: Path | None = None
     compose_paths: list[Path] | None = None
     scan_secrets: bool = True
+    check_gitignore_file: bool = True
 
 
 @dataclass
@@ -120,7 +121,8 @@ def run_check(config: CheckConfig) -> CheckResult:
         result.findings.extend(check_env_file_refs(compose, env_path, env is None, linted))
         result.findings.extend(check_compose_vars(compose, env, example))
 
-    result.findings.extend(check_gitignore(directory / ".gitignore"))
+    if config.check_gitignore_file:
+        result.findings.extend(check_gitignore(directory / ".gitignore"))
     result.findings.sort(key=Finding.sort_key)
     return result
 

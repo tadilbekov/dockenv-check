@@ -64,7 +64,8 @@ Options:
 
 ```text
 dockenv check [DIR] [--env PATH] [--example PATH] [--compose PATH]...
-                    [--format {text,json}] [--no-secret-scan] [--strict] [--no-color]
+                    [--format {text,json}] [--no-secret-scan] [--no-gitignore-check]
+                    [--strict] [--no-color]
 ```
 
 | Option | Description |
@@ -75,6 +76,7 @@ dockenv check [DIR] [--env PATH] [--example PATH] [--compose PATH]...
 | `--compose PATH` | Compose file to check. Repeat it for several files. Disables auto-detection |
 | `--format json` | Machine-readable output |
 | `--no-secret-scan` | Skip scanning `.env.example` and Compose files for secrets (for teams running a dedicated secret scanner); all other checks still run |
+| `--no-gitignore-check` | Skip the `env-not-gitignored` check (for projects that exclude `.env` via a global gitignore or rules outside the project directory); all other checks still run |
 | `--strict` | Treat warnings as errors |
 | `--no-color` | Disable colors. Colors are also off when `NO_COLOR` is set or output is not a terminal |
 
