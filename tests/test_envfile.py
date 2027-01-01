@@ -140,3 +140,18 @@ def test_non_utf8_file_is_reported(tmp_path: Path) -> None:
     (error,) = env.errors
     assert error.rule == "syntax-error"
     assert "not valid UTF-8" in error.message
+
+
+def test_trailing_whitespace_in_unquoted_value_warns() -> None:
+    env = parse("API_HOST=localhost   \nPORT=8080\t\n")
+    assert [(e.rule, e.line, e.key) for e in env.errors] == [
+        ("trailing-whitespace", 1, "API_HOST"),
+        ("trailing-whitespace", 2, "PORT"),
+    ]
+    assert all(e.severity.name == "WARNING" for e in env.errors)
+    assert env.as_dict()["API_HOST"].value == "localhost"
+
+
+def test_trailing_whitespace_not_warned_when_intentional_or_absent() -> None:
+    env = parse("A=\"value \"\nB='value '\nC=value  # comment\nD=\nE=value\n")
+    assert env.errors == []

@@ -119,6 +119,19 @@ def parse_env_text(text: str, source: str) -> EnvFile:
             continue
 
         env.nodes.append(entry)
+        if entry.quote is None and entry.inline_comment is None and entry.value:
+            after_eq = raw.split("=", 1)[1]
+            if after_eq != after_eq.rstrip(" \t"):
+                env.errors.append(
+                    Finding(
+                        "trailing-whitespace",
+                        Severity.WARNING,
+                        f"Value for '{entry.key}' has trailing whitespace",
+                        source,
+                        entry.line,
+                        entry.key,
+                    )
+                )
         if entry.key in first_seen:
             env.errors.append(
                 Finding(
