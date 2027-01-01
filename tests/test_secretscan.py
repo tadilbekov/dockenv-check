@@ -144,3 +144,41 @@ def test_detects_gitlab_hugging_face_and_npm_tokens(token, name):
 
     assert hit is not None
     assert hit.reason == f"looks like a {name}"
+
+
+@pytest.mark.parametrize(
+    ("token", "name"),
+    [
+        ("pypi-" + "a1B2" * 8, "PyPI API token"),
+        ("123456789" + ":" + "AA" + "aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0hJk", "Telegram bot token"),
+        (
+            "https://discord.com/api/webhooks/" + "123456789012345678" + "/" + "a1B2" * 8,
+            "Discord webhook URL",
+        ),
+        (
+            "https://canary.discordapp.com/api/webhooks/" + "123456789012345678" + "/" + "a1B2" * 8,
+            "Discord webhook URL",
+        ),
+    ],
+)
+def test_detects_pypi_telegram_and_discord_tokens(token, name):
+    hit = scan_value(None, token)
+
+    assert hit is not None
+    assert hit.severity is Severity.ERROR
+    assert hit.reason == f"looks like a {name}"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "pypi-xxxx",
+        "pypi-" + "a1B2" * 4,
+        "123456789" + ":" + "short",
+        "1234567" + ":" + "AA" + "aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0hJk",
+        "https://discord.com/api/webhooks/123/your-token",
+        "https://discord.com/api/webhooks/" + "123456789012345678" + "/" + "a1B2" * 4,
+    ],
+)
+def test_pypi_telegram_and_discord_placeholders_do_not_match(value):
+    assert scan_value(None, value) is None

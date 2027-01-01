@@ -195,7 +195,7 @@ Compose interpolation follows the [Compose specification](https://docs.docker.co
 
 Only files that are meant to be committed are scanned: `.env.example` and Compose files. Your real `.env` is expected to hold secrets and is not scanned.
 
-- **error**: known token formats (private key blocks, AWS access key IDs, GitHub, GitLab, Slack, Stripe live, Google, OpenAI, Anthropic, SendGrid, Hugging Face and npm keys), or a high-entropy value under a sensitive key name.
+- **error**: known token formats (private key blocks, AWS access key IDs, GitHub, GitLab, Slack, Stripe live, Google, OpenAI, Anthropic, SendGrid, Hugging Face, npm and PyPI keys, Telegram bot tokens and Discord webhook URLs), or a high-entropy value under a sensitive key name.
 - **warning**: a hardcoded literal under a sensitive key name (`POSTGRES_PASSWORD: hunter2`), or a password embedded in a URL.
 - Placeholders such as empty values, `${VAR}`, `changeme`, `<your-token>` or `xxxx` are ignored, as are booleans, numbers and file paths (`POSTGRES_PASSWORD_FILE=/run/secrets/db`).
 - Matched values are always masked in the output, so CI logs never contain the secret.
